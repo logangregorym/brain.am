@@ -10,8 +10,14 @@
  *
  * Key idea: amplitude-modulate layers of ambient sound at beta-band rates
  * (particularly ~16 Hz) with controllable modulation depth. "High neural
- * effect" uses deeper modulation, which the research found especially
- * beneficial for listeners with attentional difficulties (ADHD).
+ * effect" uses medium-high modulation depth, which the research found is
+ * the sweet spot for listeners with attentional difficulties (ADHD) –
+ * strong enough to drive phase-locking but not so strong it becomes
+ * arousing or distracting.
+ *
+ * The modulation is grid-aligned to an implicit 120 BPM tempo (2 Hz beat
+ * rate), so 16 Hz = 32nd notes, making the modulation feel rhythmically
+ * natural rather than mechanical.
  */
 
 class AudioEngine {
@@ -21,11 +27,12 @@ class AudioEngine {
     this.layers = [];
     this.isPlaying = false;
     this.currentSoundscape = 'ambient';
-    this.modulationRate = 16;       // Hz – beta band default
-    this.modulationDepth = 0.7;     // 0-1, high = more neural effect
+    this.modulationRate = 16;       // Hz – beta band default (32nd notes at 120 BPM)
+    this.modulationDepth = 0.55;    // 0-1, "medium-high" – optimal for ADHD per study
     this.effectLevel = 'high';      // 'low' or 'high'
     this.volume = 0.7;
     this.fadeTime = 2.0;            // seconds for crossfade
+    this.bpm = 120;                 // implicit tempo – modulation aligns to this grid
     this._scheduledStop = null;
     this._seed = Math.random() * 10000;
     this._driftLFOs = [];
@@ -43,12 +50,20 @@ class AudioEngine {
     this.masterGain.gain.value = this.volume;
     this.masterGain.connect(this.ctx.destination);
 
+    // Salience-reduction low-pass: roll off harsh high frequencies that
+    // would grab attention and break focus (per Brain.fm's approach)
+    this.salienceFilter = this.ctx.createBiquadFilter();
+    this.salienceFilter.type = 'lowpass';
+    this.salienceFilter.frequency.value = 6000;  // gentle rolloff above 6kHz
+    this.salienceFilter.Q.value = 0.5;
+    this.salienceFilter.connect(this.masterGain);
+
     // Compressor to glue everything together
     this.compressor = this.ctx.createDynamicsCompressor();
     this.compressor.threshold.value = -24;
     this.compressor.knee.value = 12;
     this.compressor.ratio.value = 4;
-    this.compressor.connect(this.masterGain);
+    this.compressor.connect(this.salienceFilter);
   }
 
   /** Start playing the current soundscape */
@@ -121,10 +136,13 @@ class AudioEngine {
     }
   }
 
-  /** Set effect level ('low' or 'high') and adjust mod depth */
+  /** Set effect level ('low' or 'high') and adjust mod depth.
+   *  High = "medium-high" depth (0.55) – the sweet spot for ADHD from the
+   *  study's Experiment 4 where medium depth at 16 Hz was optimal.
+   *  Low = subtle depth (0.25) for headache-prone or modulation-sensitive users. */
   setEffectLevel(level) {
     this.effectLevel = level;
-    this.modulationDepth = level === 'high' ? 0.7 : 0.3;
+    this.modulationDepth = level === 'high' ? 0.55 : 0.25;
     // Update live modulation depth
     for (const l of this.layers) {
       if (l.lfoGain) {

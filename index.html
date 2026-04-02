@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brain.am - Focus Music Player</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1 class="logo">brain<span class="dot">.</span>am</h1>
+      <p class="tagline">Neural-entrainment focus music</p>
+    </header>
+
+    <div id="visualizer-container">
+      <canvas id="visualizer"></canvas>
+      <div id="status-overlay">
+        <div id="track-info">
+          <span id="track-name">Ready</span>
+          <span id="track-genre"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="controls">
+      <button id="btn-skip-back" class="control-btn" title="Previous soundscape" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button id="btn-play" class="control-btn primary" title="Play" aria-label="Play">
+        <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button id="btn-skip" class="control-btn" title="Next soundscape" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </div>
+
+    <div id="settings-panel">
+      <div class="setting-group">
+        <label>Neural Effect</label>
+        <div class="toggle-group" id="effect-level">
+          <button class="toggle-btn" data-value="low">Low</button>
+          <button class="toggle-btn active" data-value="high">High</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label>Modulation Rate</label>
+        <div class="slider-group">
+          <input type="range" id="mod-rate" min="10" max="20" value="16" step="0.5">
+          <span id="mod-rate-val">16 Hz</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label>Soundscape</label>
+        <div class="toggle-group" id="soundscape-select">
+          <button class="toggle-btn active" data-value="ambient">Ambient</button>
+          <button class="toggle-btn" data-value="rain">Rain</button>
+          <button class="toggle-btn" data-value="electronic">Electronic</button>
+          <button class="toggle-btn" data-value="brown">Brown Noise</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label>Volume</label>
+        <div class="slider-group">
+          <input type="range" id="volume" min="0" max="100" value="70">
+          <span id="volume-val">70%</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label>Timer</label>
+        <div class="toggle-group" id="timer-select">
+          <button class="toggle-btn" data-value="0">Off</button>
+          <button class="toggle-btn" data-value="25">25m</button>
+          <button class="toggle-btn active" data-value="50">50m</button>
+          <button class="toggle-btn" data-value="90">90m</button>
+        </div>
+        <span id="timer-display"></span>
+      </div>
+    </div>
+
+    <footer>
+      <p>Procedural focus music with amplitude modulation at beta frequencies for neural entrainment.</p>
+      <p class="credit">Inspired by research on <a href="https://www.nature.com/articles/s42003-024-07026-3" target="_blank">rapid modulation and sustained attention</a>.</p>
+    </footer>
+  </div>
+
+  <script src="audio-engine.js"></script>
+  <script src="visualizer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
